@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: simkur
+      POSTGRES_USER: simkur
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env}
+      TZ: Asia/Makassar
+    # Sengaja TIDAK memakai `ports:` agar database tidak pernah terekspos ke internet/host.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U simkur -d simkur"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    shm_size: 256m
+    mem_limit: 1536m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://simkur:${POSTGRES_PASSWORD}@postgres:5432/simkur?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?Isi AUTH_SECRET di .env}
+      AUTH_URL: ${AUTH_URL:?Isi AUTH_URL di .env}
+      AUTH_TRUST_HOST: "true"
+      UPLOAD_DIR: /data/uploads
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      CHROMIUM_PATH: /usr/bin/chromium
+      LAPORAN_MAX_CONCURRENT: ${LAPORAN_MAX_CONCURRENT:-2}
+      LAPORAN_TIMEOUT_MS: ${LAPORAN_TIMEOUT_MS:-45000}
+      TZ: Asia/Makassar
+    volumes:
+      # Folder unggahan hanya dipasang di container app (tidak disajikan statis oleh proxy).
+      - uploads:/data/uploads
+    networks:
+      - internal
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?Isi DOMAIN di .env, mis. simkur.smkn1.sch.id}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - internal
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:
+    driver: bridge

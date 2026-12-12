@@ -1,0 +1,982 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum KodePeran {
+  KEPSEK
+  WAKA_KURIKULUM
+  KAJUR
+  GURU
+  ADMIN
+}
+
+enum JenisSemester {
+  GANJIL
+  GENAP
+}
+
+enum StatusKewajiban {
+  BELUM
+  DIAJUKAN
+  TELAAH_KAJUR
+  VERIFIKASI_WAKA
+  MENUNGGU_PENGESAHAN
+  DISAHKAN
+  REVISI
+}
+
+// ───────── Identitas dan peran ─────────
+
+model Pengguna {
+  id                 String   @id @default(uuid()) @db.Uuid
+  nama               String
+  email              String   @unique
+  nip                String?  @unique
+  passwordHash       String   @map("password_hash")
+  aktif              Boolean  @default(true)
+  wajibGantiPassword Boolean  @default(false) @map("wajib_ganti_password")
+  dibuatAt           DateTime @default(now()) @map("dibuat_at")
+  diubahAt           DateTime @updatedAt @map("diubah_at")
+
+  peran PeranPengguna[]
+  guru  Guru?
+
+  supervisiSebagaiSubjek  Supervisi[] @relation("SupervisiSubjek")
+  supervisiSebagaiPenilai Supervisi[] @relation("SupervisiPenilai")
+  piketJadwal             PiketJadwal[]
+
+  @@map("pengguna")
+}
+
+model Peran {
+  id   Int       @id @default(autoincrement())
+  kode KodePeran @unique
+  nama String
+
+  pengguna PeranPengguna[]
+
+  @@map("peran")
+}
+
+model PeranPengguna {
+  id         Int     @id @default(autoincrement())
+  penggunaId String  @map("pengguna_id") @db.Uuid
+  peranId    Int     @map("peran_id")
+  // Cakupan Kajur; null untuk peran lain.
+  jurusanId  Int?    @map("jurusan_id")
+
+  pengguna Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+  peran    Peran    @relation(fields: [peranId], references: [id])
+  jurusan  Jurusan? @relation(fields: [jurusanId], references: [id])
+
+  @@index([penggunaId])
+  @@map("peran_pengguna")
+}
+
+model PercobaanLogin {
+  id       BigInt   @id @default(autoincrement())
+  email    String
+  ip       String
+  berhasil Boolean
+  waktu    DateTime @default(now())
+
+  @@index([email, waktu])
+  @@index([ip, waktu])
+  @@map("percobaan_login")
+}
+
+// ───────── Data master ─────────
+
+model Jurusan {
+  id   Int    @id @default(autoincrement())
+  kode String @unique
+  nama String
+
+  rombel        Rombel[]
+  peranPengguna PeranPengguna[]
+  mapel         Mapel[]
+  guru          Guru[]
+  supervisi     Supervisi[]
+  ttdKajur      LaporanTtdKajur[]
+
+  @@map("jurusan")
+}
+
+model TahunAjaran {
+  id    Int     @id @default(autoincrement())
+  nama  String  @unique
+  aktif Boolean @default(false)
+
+  semester            Semester[]
+  rombel              Rombel[]
+  supervisiInstrumen  SupervisiInstrumen[]
+  pengaturanDokumen   LaporanPengaturanDokumen?
+
+  @@map("tahun_ajaran")
+}
+
+model Semester {
+  id            Int           @id @default(autoincrement())
+  tahunAjaranId Int           @map("tahun_ajaran_id")
+  jenis         JenisSemester
+  mulai         DateTime?     @db.Date
+  selesai       DateTime?     @db.Date
+  aktif         Boolean       @default(false)
+
+  tahunAjaran  TahunAjaran   @relation(fields: [tahunAjaranId], references: [id])
+  pengampu     Pengampu[]
+  dokumenWajib DokumenWajib[]
+  supervisi    Supervisi[]
+  jadwalVersi  JadwalVersi[]
+  kalenderHari KalenderHari[]
+
+  @@unique([tahunAjaranId, jenis])
+  @@map("semester")
+}
+
+model Mapel {
+  id        Int     @id @default(autoincrement())
+  kode      String  @unique
+  nama      String
+  kelompok  String  @default("Umum")
+  jurusanId Int?    @map("jurusan_id")
+
+  jurusan    Jurusan?     @relation(fields: [jurusanId], references: [id])
+  pengampu   Pengampu[]
+  jadwalSlot JadwalSlot[]
+
+  @@map("mapel")
+}
+
+model Rombel {
+  id            Int    @id @default(autoincrement())
+  nama          String
+  tingkat       Int
+  jurusanId     Int    @map("jurusan_id")
+  tahunAjaranId Int    @map("tahun_ajaran_id")
+
+  jurusan     Jurusan     @relation(fields: [jurusanId], references: [id])
+  tahunAjaran TahunAjaran @relation(fields: [tahunAjaranId], references: [id])
+  pengampu   Pengampu[]
+  jadwalSlot JadwalSlot[]
+
+  @@unique([tahunAjaranId, nama])
+  @@index([jurusanId])
+  @@map("rombel")
+}
+
+model Guru {
+  penggunaId     String  @id @map("pengguna_id") @db.Uuid
+  nuptk          String?
+  jurusanIndukId Int?    @map("jurusan_induk_id")
+
+  pengguna     Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+  jurusanInduk Jurusan? @relation(fields: [jurusanIndukId], references: [id])
+  pengampu            Pengampu[]
+  jadwalSlot          JadwalSlot[]
+  jurnalTerjadwal     Jurnal[]              @relation("JurnalTerjadwal")
+  jurnalDiisi         Jurnal[]              @relation("JurnalPengisi")
+  berhalangan         Berhalangan[]
+  penugasanPengganti  PenugasanPengganti[]
+
+  @@map("guru")
+}
+
+model Pengampu {
+  id         Int    @id @default(autoincrement())
+  semesterId Int    @map("semester_id")
+  guruId     String @map("guru_id") @db.Uuid
+  mapelId    Int    @map("mapel_id")
+  rombelId   Int    @map("rombel_id")
+
+  semester  Semester    @relation(fields: [semesterId], references: [id])
+  guru      Guru        @relation(fields: [guruId], references: [penggunaId])
+  mapel     Mapel       @relation(fields: [mapelId], references: [id])
+  rombel    Rombel      @relation(fields: [rombelId], references: [id])
+  kewajiban  Kewajiban[]
+  supervisi  Supervisi[]
+  jadwalSlot JadwalSlot[]
+
+  @@unique([semesterId, mapelId, rombelId])
+  @@index([guruId, semesterId])
+  @@index([rombelId])
+  @@map("pengampu")
+}
+
+// ───────── Modul Perangkat Ajar (tabel dipakai di Langkah C) ─────────
+
+model JenisDokumen {
+  id   Int    @id @default(autoincrement())
+  kode String @unique
+  nama String
+
+  dokumenWajib DokumenWajib[]
+
+  @@map("jenis_dokumen")
+}
+
+model DokumenWajib {
+  id            Int      @id @default(autoincrement())
+  semesterId    Int      @map("semester_id")
+  jenisDokumenId Int     @map("jenis_dokumen_id")
+  tenggat       DateTime @db.Timestamptz
+  ditetapkanOleh String? @map("ditetapkan_oleh") @db.Uuid
+
+  semester     Semester     @relation(fields: [semesterId], references: [id])
+  jenisDokumen JenisDokumen @relation(fields: [jenisDokumenId], references: [id])
+  kewajiban    Kewajiban[]
+
+  @@unique([semesterId, jenisDokumenId])
+  @@map("dokumen_wajib")
+}
+
+model Kewajiban {
+  id               Int             @id @default(autoincrement())
+  pengampuId       Int             @map("pengampu_id")
+  dokumenWajibId   Int             @map("dokumen_wajib_id")
+  status           StatusKewajiban @default(BELUM)
+  versiTerkiniId   Int?            @map("versi_terkini_id")
+  diajukanAt       DateTime?       @map("diajukan_at") @db.Timestamptz
+  statusDiubahAt   DateTime        @default(now()) @map("status_diubah_at") @db.Timestamptz
+
+  pengampu     Pengampu        @relation(fields: [pengampuId], references: [id])
+  dokumenWajib DokumenWajib    @relation(fields: [dokumenWajibId], references: [id])
+  versi        VersiDokumen[]  @relation("VersiKewajiban")
+  log          LogStatus[]
+  jurnal       Jurnal[]
+
+  @@unique([pengampuId, dokumenWajibId])
+  @@index([status])
+  @@index([dokumenWajibId, status])
+  @@map("kewajiban")
+}
+
+model VersiDokumen {
+  id               Int      @id @default(autoincrement())
+  kewajibanId      Int      @map("kewajiban_id")
+  nomorVersi       Int      @map("nomor_versi")
+  namaAsli         String   @map("nama_asli")
+  kunciPenyimpanan String   @unique @map("kunci_penyimpanan")
+  mime             String
+  ukuranByte       Int      @map("ukuran_byte")
+  sha256           String
+  diunggahOleh     String   @map("diunggah_oleh") @db.Uuid
+  diunggahAt       DateTime @default(now()) @map("diunggah_at") @db.Timestamptz
+
+  kewajiban Kewajiban @relation("VersiKewajiban", fields: [kewajibanId], references: [id])
+
+  @@unique([kewajibanId, nomorVersi])
+  @@map("versi_dokumen")
+}
+
+model LogStatus {
+  id          BigInt          @id @default(autoincrement())
+  kewajibanId Int             @map("kewajiban_id")
+  versiId     Int?            @map("versi_id")
+  dariStatus  StatusKewajiban @map("dari_status")
+  keStatus    StatusKewajiban @map("ke_status")
+  aktorId     String          @map("aktor_id") @db.Uuid
+  peranAktor  KodePeran       @map("peran_aktor")
+  catatan     String?
+  dibuatAt    DateTime        @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  kewajiban Kewajiban @relation(fields: [kewajibanId], references: [id])
+
+  @@index([kewajibanId, dibuatAt])
+  @@map("log_status")
+}
+
+model LogAksesBerkas {
+  id         BigInt   @id @default(autoincrement())
+  versiId    Int      @map("versi_id")
+  penggunaId String   @map("pengguna_id") @db.Uuid
+  waktu      DateTime @default(now())
+  ip         String?
+
+  @@map("log_akses_berkas")
+}
+
+model LogImpor {
+  id         Int      @id @default(autoincrement())
+  jenis      String
+  oleh       String   @db.Uuid
+  barisOk    Int      @map("baris_ok")
+  barisGagal Int      @map("baris_gagal")
+  dibuatAt   DateTime @default(now()) @map("dibuat_at")
+
+  @@map("log_impor")
+}
+
+
+// ───────── Pengaturan Bersama ─────────
+
+model Pengaturan {
+  kunci      String   @id
+  nilai      Json
+  diubahOleh String?  @map("diubah_oleh") @db.Uuid
+  diubahAt   DateTime @default(now()) @updatedAt @map("diubah_at") @db.Timestamptz
+
+  @@map("pengaturan")
+}
+
+// ───────── Modul Supervisi Pembelajaran (Tahap 2) ─────────
+
+enum StatusInstrumen {
+  DRAF
+  TERBIT
+  ARSIP
+}
+
+enum StatusSupervisi {
+  DIJADWALKAN
+  DRAF
+  TERKUNCI
+  DIBATALKAN
+}
+
+enum StatusRtl {
+  DIRENCANAKAN
+  BERJALAN
+  SELESAI
+  TERVERIFIKASI
+}
+
+model SupervisiJenis {
+  id               Int     @id @default(autoincrement())
+  kode             String  @unique
+  nama             String
+  perluMapelRombel Boolean @default(false) @map("perlu_mapel_rombel")
+  aktif            Boolean @default(true)
+
+  seri      SupervisiInstrumenSeri[]
+  supervisi Supervisi[]
+
+  @@map("supervisi_jenis")
+}
+
+model SupervisiInstrumenSeri {
+  id           Int       @id @default(autoincrement())
+  nama         String
+  jenisId      Int       @map("jenis_id")
+  peranSasaran KodePeran @map("peran_sasaran")
+
+  jenis SupervisiJenis       @relation(fields: [jenisId], references: [id])
+  versi SupervisiInstrumen[]
+
+  @@map("supervisi_instrumen_seri")
+}
+
+model SupervisiInstrumen {
+  id            Int             @id @default(autoincrement())
+  seriId        Int             @map("seri_id")
+  versi         Int
+  tahunAjaranId Int             @map("tahun_ajaran_id")
+  skalaMaks     Int             @default(4) @map("skala_maks")
+  status        StatusInstrumen @default(DRAF)
+  dibuatOleh    String          @map("dibuat_oleh") @db.Uuid
+  diterbitkanAt DateTime?       @map("diterbitkan_at") @db.Timestamptz
+  dibuatAt      DateTime        @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  seri        SupervisiInstrumenSeri @relation(fields: [seriId], references: [id])
+  tahunAjaran TahunAjaran            @relation(fields: [tahunAjaranId], references: [id])
+  aspek       SupervisiAspek[]
+  supervisi   Supervisi[]
+
+  @@unique([seriId, versi])
+  @@map("supervisi_instrumen")
+}
+
+model SupervisiAspek {
+  id          Int     @id @default(autoincrement())
+  instrumenId Int     @map("instrumen_id")
+  urutan      Int
+  nama        String
+  bobot       Decimal @default(1) @db.Decimal(6, 2)
+
+  instrumen SupervisiInstrumen   @relation(fields: [instrumenId], references: [id], onDelete: Cascade)
+  indikator SupervisiIndikator[]
+
+  @@unique([instrumenId, urutan])
+  @@map("supervisi_aspek")
+}
+
+model SupervisiIndikator {
+  id      Int     @id @default(autoincrement())
+  aspekId Int     @map("aspek_id")
+  urutan  Int
+  uraian  String
+  bobot   Decimal @default(1) @db.Decimal(6, 2)
+
+  aspek      SupervisiAspek        @relation(fields: [aspekId], references: [id], onDelete: Cascade)
+  deskriptor SupervisiDeskriptor[]
+  skor       SupervisiSkor[]
+
+  @@unique([aspekId, urutan])
+  @@map("supervisi_indikator")
+}
+
+model SupervisiDeskriptor {
+  id          Int    @id @default(autoincrement())
+  indikatorId Int    @map("indikator_id")
+  skor        Int
+  uraian      String
+
+  indikator SupervisiIndikator @relation(fields: [indikatorId], references: [id], onDelete: Cascade)
+
+  @@unique([indikatorId, skor])
+  @@map("supervisi_deskriptor")
+}
+
+model Supervisi {
+  id              Int             @id @default(autoincrement())
+  semesterId      Int             @map("semester_id")
+  jenisId         Int             @map("jenis_id")
+  instrumenId     Int             @map("instrumen_id")
+  subjekId        String          @map("subjek_id") @db.Uuid
+  peranSubjek     KodePeran       @map("peran_subjek")
+  penilaiId       String          @map("penilai_id") @db.Uuid
+  pengampuId      Int?            @map("pengampu_id")
+  jurusanId       Int?            @map("jurusan_id")
+  mulai           DateTime        @db.Timestamptz
+  selesai         DateTime        @db.Timestamptz
+  status          StatusSupervisi @default(DIJADWALKAN)
+  dijadwalkanOleh String          @map("dijadwalkan_oleh") @db.Uuid
+  dikunciAt       DateTime?       @map("dikunci_at") @db.Timestamptz
+  dikunciOleh     String?         @map("dikunci_oleh") @db.Uuid
+  jumlahBukaKunci Int             @default(0) @map("jumlah_buka_kunci")
+  dibuatAt        DateTime        @default(now()) @map("dibuat_at") @db.Timestamptz
+  diubahAt        DateTime        @updatedAt @map("diubah_at") @db.Timestamptz
+
+  semester    Semester               @relation(fields: [semesterId], references: [id])
+  jenis       SupervisiJenis         @relation(fields: [jenisId], references: [id])
+  instrumen   SupervisiInstrumen     @relation(fields: [instrumenId], references: [id])
+  subjek      Pengguna               @relation("SupervisiSubjek", fields: [subjekId], references: [id])
+  penilai     Pengguna               @relation("SupervisiPenilai", fields: [penilaiId], references: [id])
+  pengampu    Pengampu?              @relation(fields: [pengampuId], references: [id])
+  jurusan     Jurusan?               @relation(fields: [jurusanId], references: [id])
+  skor        SupervisiSkor[]
+  hasil       SupervisiHasil?
+  catatanWaka SupervisiCatatanWaka[]
+  rtl         SupervisiRtl[]
+  log         SupervisiLog[]
+
+  @@index([semesterId, status])
+  @@index([penilaiId, mulai])
+  @@index([subjekId, mulai])
+  @@index([jurusanId])
+  @@map("supervisi")
+}
+
+model SupervisiSkor {
+  id          Int      @id @default(autoincrement())
+  supervisiId Int      @map("supervisi_id")
+  indikatorId Int      @map("indikator_id")
+  skor        Int
+  catatan     String?
+  diubahAt    DateTime @default(now()) @updatedAt @map("diubah_at") @db.Timestamptz
+
+  supervisi Supervisi          @relation(fields: [supervisiId], references: [id], onDelete: Cascade)
+  indikator SupervisiIndikator @relation(fields: [indikatorId], references: [id])
+
+  @@unique([supervisiId, indikatorId])
+  @@map("supervisi_skor")
+}
+
+model SupervisiHasil {
+  supervisiId    Int      @id @map("supervisi_id")
+  kesimpulan     String   @default("")
+  kekuatan       String   @default("")
+  areaPerbaikan  String   @default("") @map("area_perbaikan")
+  skorAkhir      Decimal? @map("skor_akhir") @db.Decimal(5, 2)
+  persen         Decimal? @db.Decimal(5, 2)
+  kategori       String?
+  ambangSnapshot Json?    @map("ambang_snapshot")
+  diubahAt       DateTime @default(now()) @updatedAt @map("diubah_at") @db.Timestamptz
+
+  supervisi Supervisi @relation(fields: [supervisiId], references: [id], onDelete: Cascade)
+
+  @@map("supervisi_hasil")
+}
+
+model SupervisiCatatanWaka {
+  id          Int      @id @default(autoincrement())
+  supervisiId Int      @map("supervisi_id")
+  indikatorId Int?     @map("indikator_id")
+  penulisId   String   @map("penulis_id") @db.Uuid
+  isi         String
+  dibuatAt    DateTime @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  supervisi Supervisi @relation(fields: [supervisiId], references: [id], onDelete: Cascade)
+
+  @@index([supervisiId, dibuatAt])
+  @@map("supervisi_catatan_waka")
+}
+
+model SupervisiRtl {
+  id               Int       @id @default(autoincrement())
+  supervisiId      Int       @map("supervisi_id")
+  uraian           String
+  tenggat          DateTime  @db.Date
+  status           StatusRtl @default(DIRENCANAKAN)
+  dibuatOleh       String    @map("dibuat_oleh") @db.Uuid
+  diverifikasiOleh String?   @map("diverifikasi_oleh") @db.Uuid
+  diverifikasiAt   DateTime? @map("diverifikasi_at") @db.Timestamptz
+  dibuatAt         DateTime  @default(now()) @map("dibuat_at") @db.Timestamptz
+  diubahAt         DateTime  @updatedAt @map("diubah_at") @db.Timestamptz
+
+  supervisi Supervisi               @relation(fields: [supervisiId], references: [id], onDelete: Cascade)
+  tanggapan SupervisiRtlTanggapan[]
+
+  @@index([supervisiId])
+  @@index([status, tenggat])
+  @@map("supervisi_rtl")
+}
+
+model SupervisiRtlTanggapan {
+  id        Int      @id @default(autoincrement())
+  rtlId     Int      @map("rtl_id")
+  penulisId String   @map("penulis_id") @db.Uuid
+  isi       String
+  dibuatAt  DateTime @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  rtl SupervisiRtl @relation(fields: [rtlId], references: [id], onDelete: Cascade)
+
+  @@index([rtlId, dibuatAt])
+  @@map("supervisi_rtl_tanggapan")
+}
+
+model SupervisiLog {
+  id          BigInt    @id @default(autoincrement())
+  supervisiId Int?      @map("supervisi_id")
+  rtlId       Int?      @map("rtl_id")
+  aksi        String
+  aktorId     String    @map("aktor_id") @db.Uuid
+  peranAktor  KodePeran @map("peran_aktor")
+  sebelum     Json?
+  sesudah     Json?
+  alasan      String?
+  dibuatAt    DateTime  @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  supervisi Supervisi? @relation(fields: [supervisiId], references: [id])
+
+  @@index([supervisiId, dibuatAt])
+  @@index([dibuatAt])
+  @@map("supervisi_log")
+}
+
+
+// ───────── Modul Jurnal Mengajar & Guru Pengganti (Tahap 3) ─────────
+
+enum JenisHariKalender {
+  EFEKTIF
+  LIBUR
+  TANPA_KBM
+}
+
+enum StatusJurnal {
+  DRAF
+  TERKIRIM
+}
+
+enum KategoriKendalaKbm {
+  KEGIATAN_SEKOLAH
+  KENDALA_SARPRAS
+  GURU_BERHALANGAN
+  CUACA_DARURAT
+  LAINNYA
+}
+
+enum KategoriBerhalangan {
+  SAKIT
+  IZIN
+  DINAS
+  LAINNYA
+}
+
+enum StatusJamBerhalangan {
+  DILAPORKAN
+  MENUNGGU_PENGGANTI
+  PENGGANTI_DITETAPKAN
+  PENGGANTI_KONFIRMASI
+  TERLAKSANA
+  TANPA_PENGGANTI
+  DIBATALKAN
+}
+
+enum StatusPenugasanPengganti {
+  MENUNGGU_KONFIRMASI
+  DIKONFIRMASI
+  DITOLAK
+  DIBATALKAN
+}
+
+model JadwalVersi {
+  id                 Int       @id @default(autoincrement())
+  semesterId         Int       @map("semester_id")
+  nama               String
+  berlakuMulai       DateTime  @map("berlaku_mulai") @db.Date
+  berlakuSampai      DateTime? @map("berlaku_sampai") @db.Date
+  sumber             String    @default("CSV")
+  referensiEksternal String?   @map("referensi_eksternal")
+  diimporOleh        String    @map("diimpor_oleh") @db.Uuid
+  dibuatAt           DateTime  @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  semester Semester     @relation(fields: [semesterId], references: [id])
+  slot     JadwalSlot[]
+
+  @@unique([semesterId, berlakuMulai])
+  @@index([semesterId, berlakuMulai])
+  @@map("jadwal_versi")
+}
+
+model JadwalSlot {
+  id                 Int     @id @default(autoincrement())
+  versiId            Int     @map("versi_id")
+  hari               Int     // 1=Senin .. 7=Minggu (ISO)
+  jamKe              Int     @map("jam_ke")
+  jamMulai           String  @map("jam_mulai") // format "HH:MM" WITA
+  jamSelesai         String  @map("jam_selesai") // format "HH:MM" WITA
+  guruId             String  @map("guru_id") @db.Uuid
+  mapelId            Int     @map("mapel_id")
+  rombelId           Int     @map("rombel_id")
+  pengampuId         Int?    @map("pengampu_id")
+  ruang              String?
+  referensiEksternal String? @map("referensi_eksternal")
+
+  versi          JadwalVersi      @relation(fields: [versiId], references: [id], onDelete: Cascade)
+  guru           Guru             @relation(fields: [guruId], references: [penggunaId])
+  mapel          Mapel            @relation(fields: [mapelId], references: [id])
+  rombel         Rombel           @relation(fields: [rombelId], references: [id])
+  pengampu       Pengampu?        @relation(fields: [pengampuId], references: [id])
+  jurnal         Jurnal[]
+  berhalanganJam BerhalanganJam[]
+
+  @@unique([versiId, hari, jamKe, rombelId])
+  @@unique([versiId, hari, jamKe, guruId])
+  @@index([versiId, hari, guruId])
+  @@index([versiId, hari, rombelId])
+  @@map("jadwal_slot")
+}
+
+model KalenderHari {
+  id         Int               @id @default(autoincrement())
+  tanggal    DateTime          @unique @db.Date
+  semesterId Int               @map("semester_id")
+  jenis      JenisHariKalender
+  keterangan String            @default("")
+  diubahOleh String            @map("diubah_oleh") @db.Uuid
+  diubahAt   DateTime          @default(now()) @updatedAt @map("diubah_at") @db.Timestamptz
+
+  semester Semester @relation(fields: [semesterId], references: [id])
+
+  @@index([semesterId, tanggal])
+  @@map("kalender_hari")
+}
+
+model PiketJadwal {
+  id             Int      @id @default(autoincrement())
+  tanggal        DateTime @db.Date
+  penggunaId     String   @map("pengguna_id") @db.Uuid
+  ditetapkanOleh String   @map("ditetapkan_oleh") @db.Uuid
+  dibuatAt       DateTime @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  pengguna Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+
+  @@unique([tanggal, penggunaId])
+  @@index([penggunaId, tanggal])
+  @@map("piket_jadwal")
+}
+
+model Jurnal {
+  id                      Int                 @id @default(autoincrement())
+  tanggal                 DateTime            @db.Date
+  jadwalSlotId            Int                 @map("jadwal_slot_id")
+  guruTerjadwalId         String              @map("guru_terjadwal_id") @db.Uuid
+  guruPengisiId           String              @map("guru_pengisi_id") @db.Uuid
+  sebagaiPengganti        Boolean             @default(false) @map("sebagai_pengganti")
+  penugasanPenggantiId    Int?                @unique @map("penugasan_pengganti_id")
+  status                  StatusJurnal        @default(DRAF)
+  terlaksana              Boolean             @default(true)
+  kategoriTidakTerlaksana KategoriKendalaKbm? @map("kategori_tidak_terlaksana")
+  alasanTidakTerlaksana   String?             @map("alasan_tidak_terlaksana")
+  materi                  String?
+  ringkasan               String?
+  hadir                   Int                 @default(0)
+  sakit                   Int                 @default(0)
+  izin                    Int                 @default(0)
+  alfa                    Int                 @default(0)
+  namaTidakHadir          String?             @map("nama_tidak_hadir")
+  kendala                 String?
+  kewajibanId             Int?                @map("kewajiban_id")
+  terlambat               Boolean             @default(false)
+  dikirimAt               DateTime?           @map("dikirim_at") @db.Timestamptz
+  kunciDibukaSampai       DateTime?           @map("kunci_dibuka_sampai") @db.Timestamptz
+  dibuatAt                DateTime            @default(now()) @map("dibuat_at") @db.Timestamptz
+  diubahAt                DateTime            @updatedAt @map("diubah_at") @db.Timestamptz
+
+  jadwalSlot         JadwalSlot          @relation(fields: [jadwalSlotId], references: [id])
+  guruTerjadwal      Guru                @relation("JurnalTerjadwal", fields: [guruTerjadwalId], references: [penggunaId])
+  guruPengisi        Guru                @relation("JurnalPengisi", fields: [guruPengisiId], references: [penggunaId])
+  kewajiban          Kewajiban?          @relation(fields: [kewajibanId], references: [id])
+  penugasanPengganti PenugasanPengganti? @relation(fields: [penugasanPenggantiId], references: [id])
+
+  @@unique([tanggal, jadwalSlotId])
+  @@index([guruPengisiId, tanggal])
+  @@index([guruTerjadwalId, tanggal])
+  @@index([tanggal, status])
+  @@map("jurnal")
+}
+
+model Berhalangan {
+  id             Int                 @id @default(autoincrement())
+  guruId         String              @map("guru_id") @db.Uuid
+  tanggalMulai   DateTime            @map("tanggal_mulai") @db.Date
+  tanggalSelesai DateTime            @map("tanggal_selesai") @db.Date
+  kategori       KategoriBerhalangan
+  // Sensitif: hanya pemilik, Waka, dan Kepsek yang boleh membaca uraian & lampiran.
+  uraian         String?
+  lampiranKunci  String?             @map("lampiran_kunci")
+  lampiranNama   String?             @map("lampiran_nama")
+  lampiranMime   String?             @map("lampiran_mime")
+  lampiranUkuran Int?                @map("lampiran_ukuran")
+  // Non-sensitif: tugas/materi titipan untuk siswa agar pengganti/piket dapat meneruskan.
+  tugasSiswa     String?             @map("tugas_siswa")
+  dilaporkanOleh String              @map("dilaporkan_oleh") @db.Uuid
+  mendadak       Boolean             @default(false)
+  dibuatAt       DateTime            @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  guru Guru             @relation(fields: [guruId], references: [penggunaId])
+  jam  BerhalanganJam[]
+
+  @@index([guruId, tanggalMulai, tanggalSelesai])
+  @@map("berhalangan")
+}
+
+model BerhalanganJam {
+  id               Int                  @id @default(autoincrement())
+  berhalanganId    Int                  @map("berhalangan_id")
+  tanggal          DateTime             @db.Date
+  jadwalSlotId     Int                  @map("jadwal_slot_id")
+  status           StatusJamBerhalangan @default(MENUNGGU_PENGGANTI)
+  catatanKeputusan String?              @map("catatan_keputusan")
+  diubahAt         DateTime             @updatedAt @map("diubah_at") @db.Timestamptz
+
+  berhalangan Berhalangan          @relation(fields: [berhalanganId], references: [id], onDelete: Cascade)
+  jadwalSlot  JadwalSlot           @relation(fields: [jadwalSlotId], references: [id])
+  penugasan   PenugasanPengganti[]
+
+  @@index([tanggal, status])
+  @@index([berhalanganId])
+  @@map("berhalangan_jam")
+}
+
+model PenugasanPengganti {
+  id               Int                      @id @default(autoincrement())
+  berhalanganJamId Int                      @map("berhalangan_jam_id")
+  tanggal          DateTime                 @db.Date
+  jamKe            Int                      @map("jam_ke")
+  jamMulai         String                   @map("jam_mulai")
+  jamSelesai       String                   @map("jam_selesai")
+  guruPenggantiId  String                   @map("guru_pengganti_id") @db.Uuid
+  ditetapkanOleh   String                   @map("ditetapkan_oleh") @db.Uuid
+  viaPiket         Boolean                  @default(false) @map("via_piket")
+  status           StatusPenugasanPengganti @default(MENUNGGU_KONFIRMASI)
+  alasanTolak      String?                  @map("alasan_tolak")
+  ditetapkanAt     DateTime                 @default(now()) @map("ditetapkan_at") @db.Timestamptz
+  diresponsAt      DateTime?                @map("direspons_at") @db.Timestamptz
+
+  berhalanganJam BerhalanganJam @relation(fields: [berhalanganJamId], references: [id], onDelete: Cascade)
+  guruPengganti  Guru           @relation(fields: [guruPenggantiId], references: [penggunaId])
+  jurnal         Jurnal?
+
+  @@index([guruPenggantiId, tanggal, status])
+  @@index([berhalanganJamId])
+  @@map("penugasan_pengganti")
+}
+
+model JurnalLog {
+  id         BigInt   @id @default(autoincrement())
+  entitas    String
+  entitasId  String   @map("entitas_id")
+  aksi       String
+  aktorId    String   @map("aktor_id") @db.Uuid
+  peranAktor String   @map("peran_aktor")
+  sebelum    Json?
+  sesudah    Json?
+  alasan     String?
+  dibuatAt   DateTime @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  @@index([entitas, entitasId, dibuatAt])
+  @@index([dibuatAt])
+  @@map("jurnal_log")
+}
+
+
+// ───────── Modul Pusat Laporan & Cetak (Tahap 4) ─────────
+
+enum FormatLaporan {
+  PDF
+  XLSX
+}
+
+enum ModeLaporan {
+  DRAF
+  TERBIT
+}
+
+enum StatusPekerjaanLaporan {
+  MENUNGGU
+  DIPROSES
+  SIAP
+  GAGAL
+}
+
+enum StatusDokumenTerbit {
+  AKTIF
+  DIGANTIKAN
+}
+
+enum UkuranKertas {
+  A4
+  F4
+}
+
+enum OrientasiKertas {
+  PORTRAIT
+  LANDSCAPE
+}
+
+model LaporanPengaturanDokumen {
+  id             Int          @id @default(autoincrement())
+  tahunAjaranId  Int          @unique @map("tahun_ajaran_id")
+  namaSekolah    String       @default("SMK Negeri Contoh") @map("nama_sekolah")
+  kodeSekolah    String       @default("SMK") @map("kode_sekolah")
+  alamat         String       @default("Jl. Pendidikan No. 1")
+  kontak         String       @default("Telp. (0511) 000000 · Email: info@sekolah.sch.id")
+  kotaTempat     String       @default("Banjarmasin") @map("kota_tempat")
+  logoKunci      String?      @map("logo_kunci")
+  kopGambarKunci String?      @map("kop_gambar_kunci")
+  namaKepsek     String       @default("Kepala Sekolah") @map("nama_kepsek")
+  nipKepsek      String       @default("-") @map("nip_kepsek")
+  namaWaka       String       @default("Waka Kurikulum") @map("nama_waka")
+  nipWaka        String       @default("-") @map("nip_waka")
+  polaNomor      String       @default("{urut:3}/{kode}/{bulan_romawi}/{tahun}") @map("pola_nomor")
+  resetNomor     String       @default("TAHUN") @map("reset_nomor") // TAHUN | BULAN
+  ukuranKertas   UkuranKertas @default(A4) @map("ukuran_kertas")
+  marginMm       Json         @default("{\"atas\":18,\"bawah\":18,\"kiri\":20,\"kanan\":15}") @map("margin_mm")
+  fontResmi      String       @default("Liberation Serif") @map("font_resmi")
+  diubahOleh     String?      @map("diubah_oleh") @db.Uuid
+  diubahAt       DateTime     @default(now()) @updatedAt @map("diubah_at") @db.Timestamptz
+
+  tahunAjaran TahunAjaran       @relation(fields: [tahunAjaranId], references: [id])
+  ttdKajur    LaporanTtdKajur[]
+
+  @@map("laporan_pengaturan_dokumen")
+}
+
+model LaporanTtdKajur {
+  id           Int    @id @default(autoincrement())
+  pengaturanId Int    @map("pengaturan_id")
+  jurusanId    Int    @map("jurusan_id")
+  nama         String
+  nip          String @default("-")
+
+  pengaturan LaporanPengaturanDokumen @relation(fields: [pengaturanId], references: [id], onDelete: Cascade)
+  jurusan    Jurusan                  @relation(fields: [jurusanId], references: [id])
+
+  @@unique([pengaturanId, jurusanId])
+  @@map("laporan_ttd_kajur")
+}
+
+model LaporanPenomoran {
+  id            Int    @id @default(autoincrement())
+  kodeLaporan   String @map("kode_laporan")
+  tahun         Int
+  bulan         Int    @default(0) // 0 = reset tahunan; 1..12 = reset bulanan
+  nomorTerakhir Int    @default(0) @map("nomor_terakhir")
+
+  @@unique([kodeLaporan, tahun, bulan])
+  @@map("laporan_penomoran")
+}
+
+model LaporanPekerjaan {
+  id              String                 @id @default(uuid()) @db.Uuid
+  kodeLaporan     String                 @map("kode_laporan")
+  format          FormatLaporan
+  mode            ModeLaporan            @default(DRAF)
+  parameter       Json
+  status          StatusPekerjaanLaporan @default(MENUNGGU)
+  galat           String?
+  kunciBerkas     String?                @map("kunci_berkas")
+  namaBerkas      String?                @map("nama_berkas")
+  mime            String?
+  ukuranByte      Int?                   @map("ukuran_byte")
+  sha256          String?
+  laporanTerbitId String?                @map("laporan_terbit_id") @db.Uuid
+  dibuatOleh      String                 @map("dibuat_oleh") @db.Uuid
+  peranPembuat    KodePeran              @map("peran_pembuat")
+  mulaiAt         DateTime?              @map("mulai_at") @db.Timestamptz
+  selesaiAt       DateTime?              @map("selesai_at") @db.Timestamptz
+  kedaluwarsaAt   DateTime?              @map("kedaluwarsa_at") @db.Timestamptz
+  dibuatAt        DateTime               @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  laporanTerbit LaporanTerbit? @relation(fields: [laporanTerbitId], references: [id])
+
+  @@index([dibuatOleh, dibuatAt])
+  @@index([status, dibuatAt])
+  @@map("laporan_pekerjaan")
+}
+
+model LaporanTerbit {
+  id                 String              @id @default(uuid()) @db.Uuid
+  kodeLaporan        String              @map("kode_laporan")
+  grupKunci          String              @map("grup_kunci")
+  versiRevisi        Int                 @default(1) @map("versi_revisi")
+  nomorResmi         String              @unique @map("nomor_resmi")
+  judul              String
+  parameter          Json
+  dataSnapshot       Json                @map("data_snapshot")
+  pengaturanSnapshot Json                @map("pengaturan_snapshot")
+  status             StatusDokumenTerbit @default(AKTIF)
+  digantikanOleh     String?             @map("digantikan_oleh") @db.Uuid
+  kunciPdf           String              @unique @map("kunci_pdf")
+  namaBerkas         String              @map("nama_berkas")
+  ukuranByte         Int                 @map("ukuran_byte")
+  sha256             String
+  cakupanJurusanId   Int?                @map("cakupan_jurusan_id")
+  cakupanGuruId      String?             @map("cakupan_guru_id") @db.Uuid
+  memuatUraianSensitif Boolean           @default(false) @map("memuat_uraian_sensitif")
+  diterbitkanOleh    String              @map("diterbitkan_oleh") @db.Uuid
+  diterbitkanAt      DateTime            @default(now()) @map("diterbitkan_at") @db.Timestamptz
+
+  pekerjaan LaporanPekerjaan[]
+
+  @@unique([grupKunci, versiRevisi])
+  @@index([kodeLaporan, diterbitkanAt])
+  @@index([cakupanJurusanId])
+  @@index([cakupanGuruId])
+  @@map("laporan_terbit")
+}
+
+model LaporanLog {
+  id              BigInt    @id @default(autoincrement())
+  aksi            String
+  kodeLaporan     String    @map("kode_laporan")
+  format          String?
+  parameter       Json?
+  pekerjaanId     String?   @map("pekerjaan_id") @db.Uuid
+  laporanTerbitId String?   @map("laporan_terbit_id") @db.Uuid
+  aktorId         String    @map("aktor_id") @db.Uuid
+  peranAktor      KodePeran @map("peran_aktor")
+  ip              String?
+  dibuatAt        DateTime  @default(now()) @map("dibuat_at") @db.Timestamptz
+
+  @@index([dibuatAt])
+  @@index([aktorId, dibuatAt])
+  @@map("laporan_log")
+}

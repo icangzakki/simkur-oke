@@ -1,0 +1,18 @@
+# Override opsional jika ingin memakai Cloudflare Tunnel (tanpa membuka port 80/443).
+# Jalankan: docker compose -f docker-compose.yml -f deploy/docker-compose.cloudflared.yml --profile tunnel up -d
+services:
+  caddy:
+    profiles: ["disabled"]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    depends_on:
+      app:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARED_TOKEN:?Isi CLOUDFLARED_TOKEN di .env}
+    networks:
+      - internal
