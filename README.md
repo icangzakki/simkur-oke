@@ -112,3 +112,6 @@ scripts/                      backup.sh, restore.sh, inisialisasi-produksi.ts, u
 docs/                         panduan-vps.md, panduan-uji-coba-jurusan.md
 tests/                        uji unit, impor CSV, siklus penuh, benturan kepentingan, kerahasiaan berkas
 ```
+
+---
+Developed by **icangzakki**

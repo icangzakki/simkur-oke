@@ -87,6 +87,9 @@ export function KerangkaAplikasi({
         >
           Ganti Password
         </Link>
+        <p className="mt-3 text-[10px] font-medium text-[#9896b0]">
+          Developed by <span className="font-bold text-brand-700">icangzakki</span>
+        </p>
       </div>
     </div>
   );
@@ -148,6 +151,9 @@ export function KerangkaAplikasi({
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-8 sm:py-6">{children}</main>
+        <footer className="border-t border-[#f3f2fa] px-4 py-3 text-center text-[11px] text-[#9896b0] sm:px-8">
+          SIMKUR SMK · Developed by <span className="font-semibold text-brand-700">icangzakki</span>
+        </footer>
       </div>
     </div>
   );
