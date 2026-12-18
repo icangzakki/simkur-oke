@@ -87,6 +87,7 @@ model PercobaanLogin {
 
   @@index([email, waktu])
   @@index([ip, waktu])
+  @@index([waktu])
   @@map("percobaan_login")
 }
 
@@ -184,6 +185,7 @@ model Guru {
   berhalangan         Berhalangan[]
   penugasanPengganti  PenugasanPengganti[]
 
+  @@index([jurusanIndukId])
   @@map("guru")
 }
 
@@ -205,6 +207,7 @@ model Pengampu {
   @@unique([semesterId, mapelId, rombelId])
   @@index([guruId, semesterId])
   @@index([rombelId])
+  @@index([mapelId])
   @@map("pengampu")
 }
 
@@ -469,6 +472,8 @@ model Supervisi {
   @@index([penilaiId, mulai])
   @@index([subjekId, mulai])
   @@index([jurusanId])
+  @@index([pengampuId])
+  @@index([instrumenId])
   @@map("supervisi")
 }
 
@@ -660,6 +665,8 @@ model JadwalSlot {
   @@unique([versiId, hari, jamKe, guruId])
   @@index([versiId, hari, guruId])
   @@index([versiId, hari, rombelId])
+  @@index([guruId])
+  @@index([rombelId])
   @@map("jadwal_slot")
 }
 
@@ -729,6 +736,8 @@ model Jurnal {
   @@index([guruPengisiId, tanggal])
   @@index([guruTerjadwalId, tanggal])
   @@index([tanggal, status])
+  @@index([jadwalSlotId])
+  @@index([kewajibanId])
   @@map("jurnal")
 }
 
@@ -772,6 +781,7 @@ model BerhalanganJam {
 
   @@index([tanggal, status])
   @@index([berhalanganId])
+  @@index([jadwalSlotId])
   @@map("berhalangan_jam")
 }
 
@@ -929,6 +939,7 @@ model LaporanPekerjaan {
 
   @@index([dibuatOleh, dibuatAt])
   @@index([status, dibuatAt])
+  @@index([laporanTerbitId])
   @@map("laporan_pekerjaan")
 }
 

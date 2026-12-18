@@ -19,8 +19,8 @@ const GAYA = {
     tema: "gelap" as const,
   },
   ungu: {
-    kartu: "bg-[#e8558d] text-white",
-    sub: "text-white/85",
+    kartu: "bg-[#c82d69] text-white",
+    sub: "text-white",
     kotak: "bg-white/20",
     ikon: "bintang" as NamaIkon,
     tema: "gelap" as const,
@@ -53,7 +53,7 @@ export function JudulHalaman({ judul, deskripsi }: { judul: string; deskripsi?: 
   return (
     <div className="mb-4">
       <h1 className="text-xl font-bold tracking-tight text-navy-800 sm:text-2xl">{judul}</h1>
-      {deskripsi && <p className="mt-1 text-sm text-[#787694]">{deskripsi}</p>}
+      {deskripsi && <p className="mt-1 text-sm text-[#68668a]">{deskripsi}</p>}
     </div>
   );
 }

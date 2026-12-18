@@ -58,7 +58,7 @@ export default async function HalamanRiwayatLaporan() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#ebe8f6] text-xs uppercase text-[#787694]">
+                <tr className="border-b border-[#ebe8f6] text-xs uppercase text-[#68668a]">
                   <th className="py-2 pr-3">Nomor Resmi</th>
                   <th className="py-2 pr-3">Judul &amp; Kode</th>
                   <th className="py-2 pr-3">Revisi</th>
@@ -70,7 +70,7 @@ export default async function HalamanRiwayatLaporan() {
               <tbody className="divide-y divide-[#f2f0fa]">
                 {terbitBerhak.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-6 text-center text-xs text-[#787694]">
+                    <td colSpan={6} className="py-6 text-center text-xs text-[#68668a]">
                       Belum ada dokumen terbit yang dapat diakses.
                     </td>
                   </tr>
@@ -80,7 +80,7 @@ export default async function HalamanRiwayatLaporan() {
                       <td className="py-2.5 pr-3 font-mono text-xs font-bold text-navy-800">{d.nomorResmi}</td>
                       <td className="py-2.5 pr-3">
                         <div className="font-semibold text-navy-800">{d.judul}</div>
-                        <div className="text-xs text-[#787694]">{d.kodeLaporan}</div>
+                        <div className="text-xs text-[#68668a]">{d.kodeLaporan}</div>
                       </td>
                       <td className="py-2.5 pr-3 text-xs">v{d.versiRevisi}</td>
                       <td className="py-2.5 pr-3">
@@ -109,7 +109,7 @@ export default async function HalamanRiwayatLaporan() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#ebe8f6] text-xs uppercase text-[#787694]">
+                <tr className="border-b border-[#ebe8f6] text-xs uppercase text-[#68668a]">
                   <th className="py-2 pr-3">Waktu</th>
                   <th className="py-2 pr-3">Laporan</th>
                   <th className="py-2 pr-3">Mode &amp; Format</th>
@@ -120,7 +120,7 @@ export default async function HalamanRiwayatLaporan() {
               <tbody className="divide-y divide-[#f2f0fa]">
                 {pekerjaanList.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-xs text-[#787694]">
+                    <td colSpan={5} className="py-6 text-center text-xs text-[#68668a]">
                       Belum ada riwayat pembuatan dokumen.
                     </td>
                   </tr>
@@ -148,9 +148,9 @@ export default async function HalamanRiwayatLaporan() {
                               Unduh {p.format}
                             </a>
                           ) : kedaluwarsa ? (
-                            <span className="text-xs text-[#8f8ca8]">Kedaluwarsa</span>
+                            <span className="text-xs text-[#68668a]">Kedaluwarsa</span>
                           ) : (
-                            <span className="text-xs text-[#8f8ca8]">-</span>
+                            <span className="text-xs text-[#68668a]">-</span>
                           )}
                         </td>
                       </tr>

@@ -2,6 +2,7 @@ import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { db } from "@/server/db";
 import { getPengguna } from "@/server/session";
+import { ambilIpKlien } from "@/server/ip";
 import { bacaBerkas, berkasAda } from "@/server/storage";
 import { bolehUnduhLaporanTerbit, catatLogUnduh } from "@/modules/laporan/mesin";
 
@@ -32,7 +33,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     return tidakAda();
   }
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+  const ip = ambilIpKlien(req.headers);
   await catatLogUnduh({
     aksi: "UNDUH_TERBIT",
     kodeLaporan: dok.kodeLaporan,

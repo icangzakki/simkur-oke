@@ -14,5 +14,9 @@
 		-Server
 	}
 
-	reverse_proxy app:3000
+	# Teruskan IP asli koneksi (menimpa header palsu dari klien) untuk pembatasan login & jejak audit.
+	reverse_proxy app:3000 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+	}
 }

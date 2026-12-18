@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { FormatLaporan, ModeLaporan } from "@prisma/client";
 import { getPengguna } from "@/server/session";
+import { ambilIpKlien } from "@/server/ip";
 import { buatPekerjaanLaporan } from "@/modules/laporan/mesin";
 import type { FilterUmum } from "@/modules/laporan/tipe";
 
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    const ip = ambilIpKlien(req.headers);
     const hasil = await buatPekerjaanLaporan(pengguna, {
       kodeLaporan: body.kodeLaporan,
       format: format as FormatLaporan,

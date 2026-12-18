@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 const skema = z.object({
   skor: z
     .array(z.object({ indikatorId: z.number().int(), skor: z.number().int(), catatan: z.string().max(1000).optional() }))
+    .max(200)
     .optional(),
   kesimpulan: z.string().max(3000).optional(),
   kekuatan: z.string().max(3000).optional(),

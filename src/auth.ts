@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { verifyPassword } from "@/server/password";
 import { catatPercobaan, terkunci } from "@/server/login-limit";
+import { ambilIpKlien } from "@/server/ip";
 
 class AkunTerkunci extends CredentialsSignin {
   code = "terkunci";
@@ -25,7 +26,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = skemaLogin.safeParse(raw);
         if (!parsed.success) return null;
         const { email, password } = parsed.data;
-        const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "tidak-diketahui";
+        const ip = ambilIpKlien(request.headers) ?? "tidak-diketahui";
 
         if (await terkunci(email, ip)) throw new AkunTerkunci();
 

@@ -59,23 +59,23 @@ export function FormPengaturanDokumen(props: {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-semibold text-[#5a5678] sm:col-span-2">
             Nama Sekolah
-            <input name="namaSekolah" required defaultValue={props.awal.namaSekolah} className="masukan mt-1" />
+            <input name="namaSekolah" required defaultValue={props.awal.namaSekolah} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Kode Sekolah (untuk penomoran)
-            <input name="kodeSekolah" required defaultValue={props.awal.kodeSekolah} className="masukan mt-1" />
+            <input name="kodeSekolah" required defaultValue={props.awal.kodeSekolah} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Kota Tempat Tanda Tangan
-            <input name="kotaTempat" required defaultValue={props.awal.kotaTempat} placeholder="Banjarmasin" className="masukan mt-1" />
+            <input name="kotaTempat" required defaultValue={props.awal.kotaTempat} placeholder="Banjarmasin" className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678] sm:col-span-2">
             Alamat Lengkap
-            <input name="alamat" defaultValue={props.awal.alamat} className="masukan mt-1" />
+            <input name="alamat" defaultValue={props.awal.alamat} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678] sm:col-span-2">
             Kontak (Telepon, Email, Situs)
-            <input name="kontak" defaultValue={props.awal.kontak} className="masukan mt-1" />
+            <input name="kontak" defaultValue={props.awal.kontak} className="input mt-1" />
           </label>
         </div>
 
@@ -83,7 +83,7 @@ export function FormPengaturanDokumen(props: {
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-[#5a5678]">
               Unggah Logo Sekolah (PNG/JPG, maks. 3 MB)
-              <input name="logo" type="file" accept="image/png,image/jpeg" className="masukan mt-1 text-xs" />
+              <input name="logo" type="file" accept="image/png,image/jpeg" className="input mt-1 text-xs" />
             </label>
             {props.awal.logoKunci && (
               <label className="flex items-center gap-2 text-xs text-rose-700">
@@ -94,7 +94,7 @@ export function FormPengaturanDokumen(props: {
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-[#5a5678]">
               Atau Unggah Gambar Kop Utuh (PNG/JPG, opsional)
-              <input name="kopGambar" type="file" accept="image/png,image/jpeg" className="masukan mt-1 text-xs" />
+              <input name="kopGambar" type="file" accept="image/png,image/jpeg" className="input mt-1 text-xs" />
             </label>
             {props.awal.kopGambarKunci && (
               <label className="flex items-center gap-2 text-xs text-rose-700">
@@ -110,19 +110,19 @@ export function FormPengaturanDokumen(props: {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-semibold text-[#5a5678]">
             Nama Kepala Sekolah
-            <input name="namaKepsek" required defaultValue={props.awal.namaKepsek} className="masukan mt-1" />
+            <input name="namaKepsek" required defaultValue={props.awal.namaKepsek} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             NIP Kepala Sekolah
-            <input name="nipKepsek" defaultValue={props.awal.nipKepsek} className="masukan mt-1" />
+            <input name="nipKepsek" defaultValue={props.awal.nipKepsek} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Nama Waka Kurikulum
-            <input name="namaWaka" required defaultValue={props.awal.namaWaka} className="masukan mt-1" />
+            <input name="namaWaka" required defaultValue={props.awal.namaWaka} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             NIP Waka Kurikulum
-            <input name="nipWaka" defaultValue={props.awal.nipWaka} className="masukan mt-1" />
+            <input name="nipWaka" defaultValue={props.awal.nipWaka} className="input mt-1" />
           </label>
         </div>
 
@@ -136,13 +136,13 @@ export function FormPengaturanDokumen(props: {
                 </div>
                 <input
                   placeholder="Nama Kajur"
-                  className="masukan text-xs"
+                  className="input text-xs"
                   value={ttdKajur[j.id]?.nama ?? ""}
                   onChange={(e) => setTtdKajur((s) => ({ ...s, [j.id]: { ...s[j.id], nama: e.target.value } }))}
                 />
                 <input
                   placeholder="NIP Kajur"
-                  className="masukan text-xs"
+                  className="input text-xs"
                   value={ttdKajur[j.id]?.nip ?? "-"}
                   onChange={(e) => setTtdKajur((s) => ({ ...s, [j.id]: { ...s[j.id], nip: e.target.value } }))}
                 />
@@ -157,28 +157,28 @@ export function FormPengaturanDokumen(props: {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-semibold text-[#5a5678]">
             Pola Penomoran Otomatis
-            <input name="polaNomor" defaultValue={props.awal.polaNomor} className="masukan mt-1 font-mono text-xs" />
-            <span className="mt-1 block text-[11px] font-normal text-[#787694]">
+            <input name="polaNomor" defaultValue={props.awal.polaNomor} className="input mt-1 font-mono text-xs" />
+            <span className="mt-1 block text-[11px] font-normal text-[#68668a]">
               Contoh berikutnya: <b>{props.contohNomor}</b>. Token: {"{urut:3}"}, {"{kode}"}, {"{kode_sekolah}"}, {"{bulan_romawi}"}, {"{tahun}"}.
             </span>
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Periode Reset Nomor Urut
-            <select name="resetNomor" defaultValue={props.awal.resetNomor} className="masukan mt-1">
+            <select name="resetNomor" defaultValue={props.awal.resetNomor} className="input mt-1">
               <option value="TAHUN">Tahunan (reset tiap Januari)</option>
               <option value="BULAN">Bulanan (reset tiap awal bulan)</option>
             </select>
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Ukuran Kertas Default
-            <select name="ukuranKertas" defaultValue={props.awal.ukuranKertas} className="masukan mt-1">
+            <select name="ukuranKertas" defaultValue={props.awal.ukuranKertas} className="input mt-1">
               <option value="A4">A4 (210 × 297 mm)</option>
               <option value="F4">F4 / Folio (215 × 330 mm)</option>
             </select>
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Font Resmi (Terbundel di Server)
-            <select name="fontResmi" defaultValue={props.awal.fontResmi} className="masukan mt-1">
+            <select name="fontResmi" defaultValue={props.awal.fontResmi} className="input mt-1">
               <option value="Liberation Serif">Liberation Serif (Setara Times New Roman)</option>
               <option value="Liberation Sans">Liberation Sans (Setara Arial)</option>
             </select>
@@ -188,19 +188,19 @@ export function FormPengaturanDokumen(props: {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <label className="block text-xs font-semibold text-[#5a5678]">
             Margin Atas (mm)
-            <input name="marginAtas" type="number" min={8} max={40} defaultValue={props.awal.marginMm.atas} className="masukan mt-1" />
+            <input name="marginAtas" type="number" min={8} max={40} defaultValue={props.awal.marginMm.atas} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Margin Bawah (mm)
-            <input name="marginBawah" type="number" min={8} max={40} defaultValue={props.awal.marginMm.bawah} className="masukan mt-1" />
+            <input name="marginBawah" type="number" min={8} max={40} defaultValue={props.awal.marginMm.bawah} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Margin Kiri (mm)
-            <input name="marginKiri" type="number" min={8} max={40} defaultValue={props.awal.marginMm.kiri} className="masukan mt-1" />
+            <input name="marginKiri" type="number" min={8} max={40} defaultValue={props.awal.marginMm.kiri} className="input mt-1" />
           </label>
           <label className="block text-xs font-semibold text-[#5a5678]">
             Margin Kanan (mm)
-            <input name="marginKanan" type="number" min={8} max={40} defaultValue={props.awal.marginMm.kanan} className="masukan mt-1" />
+            <input name="marginKanan" type="number" min={8} max={40} defaultValue={props.awal.marginMm.kanan} className="input mt-1" />
           </label>
         </div>
       </section>

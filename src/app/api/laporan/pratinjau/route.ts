@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPengguna } from "@/server/session";
+import { ambilIpKlien } from "@/server/ip";
 import { pratinjauHtmlLaporan } from "@/modules/laporan/mesin";
 import type { FilterUmum } from "@/modules/laporan/tipe";
 
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    const ip = ambilIpKlien(req.headers);
     const hasil = await pratinjauHtmlLaporan(pengguna, body.kodeLaporan, body.parameter ?? {}, ip);
     return NextResponse.json({ ok: true, ...hasil });
   } catch (err) {

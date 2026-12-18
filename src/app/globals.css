@@ -8,7 +8,7 @@
   --color-brand-700: #443788;
   --color-aksen: #f5c954;
   --color-aksen-hover: #e5b73d;
-  --color-koral: #e8558d;
+  --color-koral: #c82d69;
   --color-navy-800: #201e36;
   --color-navy-900: #151326;
   --color-kanvas: #ffffff;
@@ -40,10 +40,10 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#3a3756] ring-1 ring-[#e4e3f2] transition hover:bg-[#f5f3fe];
   }
   .tombol-bahaya {
-    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-[#e8558d] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(232,85,141,0.25)] transition hover:bg-[#d4427a];
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-[#c82d69] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(232,85,141,0.25)] transition hover:bg-[#b02458];
   }
   .input {
-    @apply min-h-11 w-full rounded-xl border border-[#e3e2f0] bg-white px-3.5 py-2 text-sm text-[#201e36] placeholder:text-[#9c9ab5] transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100;
+    @apply min-h-11 w-full rounded-xl border border-[#8f8dad] bg-white px-3.5 py-2 text-sm text-[#201e36] placeholder:text-[#68668a] transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100;
   }
   .label {
     @apply mb-1.5 block text-xs font-semibold tracking-wide text-[#5e5c78];
@@ -52,7 +52,7 @@
     @apply w-full text-left text-sm;
   }
   .tabel th {
-    @apply border-b border-[#ecebf6] px-3 py-2.5 text-xs font-semibold tracking-wide text-[#84829e] uppercase;
+    @apply border-b border-[#ecebf6] px-3 py-2.5 text-xs font-semibold tracking-wide text-[#68668a] uppercase;
   }
   .tabel td {
     @apply border-b border-[#f2f1fa] px-3 py-3 align-top text-[#2b2944];

@@ -9,7 +9,7 @@ export default function TidakDitemukan() {
           <Ikon nama="cari" className="size-8" />
         </div>
         <h1 className="mt-3 text-xl font-bold text-navy-800">Halaman tidak ditemukan</h1>
-        <p className="mt-1 text-sm text-[#6f7593]">Alamat salah, atau data yang Anda cari tidak tersedia untuk akun ini.</p>
+        <p className="mt-1 text-sm text-[#68668a]">Alamat salah, atau data yang Anda cari tidak tersedia untuk akun ini.</p>
         <Link href="/" className="tombol mt-4">Kembali ke beranda</Link>
       </div>
     </main>

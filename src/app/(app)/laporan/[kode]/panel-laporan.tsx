@@ -150,7 +150,7 @@ export function PanelLaporan(props: {
           {props.parameterAktif.includes("semester") && (
             <label className="block text-xs font-semibold text-[#5a5678]">
               Semester
-              <select className="masukan mt-1" value={semesterId} onChange={(e) => setSemesterId(e.target.value)}>
+              <select className="input mt-1" value={semesterId} onChange={(e) => setSemesterId(e.target.value)}>
                 {props.semesters.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
@@ -163,14 +163,14 @@ export function PanelLaporan(props: {
           {props.parameterAktif.includes("bulan") && (
             <label className="block text-xs font-semibold text-[#5a5678]">
               Bulan (kosongkan = 1 semester)
-              <input type="month" className="masukan mt-1" value={bulan} onChange={(e) => setBulan(e.target.value)} />
+              <input type="month" className="input mt-1" value={bulan} onChange={(e) => setBulan(e.target.value)} />
             </label>
           )}
 
           {props.parameterAktif.includes("jurusan") && props.jurusans.length > 0 && (
             <label className="block text-xs font-semibold text-[#5a5678]">
               Jurusan
-              <select className="masukan mt-1" value={jurusanId} onChange={(e) => setJurusanId(e.target.value)}>
+              <select className="input mt-1" value={jurusanId} onChange={(e) => setJurusanId(e.target.value)}>
                 <option value="">Semua jurusan sesuai akses</option>
                 {props.jurusans.map((j) => (
                   <option key={j.id} value={j.id}>
@@ -184,7 +184,7 @@ export function PanelLaporan(props: {
           {props.parameterAktif.includes("guru") && props.gurus.length > 0 && (
             <label className="block text-xs font-semibold text-[#5a5678]">
               Guru (opsional)
-              <select className="masukan mt-1" value={guruId} onChange={(e) => setGuruId(e.target.value)}>
+              <select className="input mt-1" value={guruId} onChange={(e) => setGuruId(e.target.value)}>
                 <option value="">Semua guru sesuai cakupan</option>
                 {props.gurus.map((g) => (
                   <option key={g.id} value={g.id}>
@@ -198,7 +198,7 @@ export function PanelLaporan(props: {
           {props.parameterAktif.includes("supervisi") && (
             <label className="block text-xs font-semibold text-[#5a5678] sm:col-span-2">
               Sesi Supervisi Terkunci
-              <select className="masukan mt-1" value={supervisiId} onChange={(e) => setSupervisiId(e.target.value)}>
+              <select className="input mt-1" value={supervisiId} onChange={(e) => setSupervisiId(e.target.value)}>
                 {props.supervisis.length === 0 ? (
                   <option value="">Belum ada hasil supervisi terkunci</option>
                 ) : (

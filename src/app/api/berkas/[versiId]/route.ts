@@ -2,6 +2,7 @@ import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 import { db } from "@/server/db";
 import { getPengguna } from "@/server/session";
+import { ambilIpKlien } from "@/server/ip";
 import { bacaBerkas, berkasAda } from "@/server/storage";
 import { muatKewajibanBerhak } from "@/modules/perangkat-ajar/akses";
 import { bolehAksesPerangkatUntukSupervisi } from "@/modules/supervisi/integrasi";
@@ -42,7 +43,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ versiId:
   } catch {
     return tidakAda();
   }
-  await db.logAksesBerkas.create({ data: { versiId, penggunaId: pengguna.id, ip: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null } });
+  await db.logAksesBerkas.create({ data: { versiId, penggunaId: pengguna.id, ip: ambilIpKlien(req.headers) } });
 
   const nama = encodeURIComponent(versi.namaAsli);
   return new NextResponse(Readable.toWeb(aliran) as ReadableStream, {

@@ -25,17 +25,17 @@ export default async function HalamanMasuk() {
           <div className="mt-8 flex flex-wrap gap-2 text-xs font-semibold">
             <span className="rounded-full bg-[#f6ce5c] px-3 py-1 text-[#231f3a]">Perangkat Ajar</span>
             <span className="rounded-full bg-[#4f429c] px-3 py-1 text-white">Supervisi</span>
-            <span className="rounded-full bg-[#e8558d] px-3 py-1 text-white">Jurnal & Pengganti</span>
+            <span className="rounded-full bg-[#c82d69] px-3 py-1 text-white">Jurnal & Pengganti</span>
             <span className="rounded-full bg-white/80 px-3 py-1 text-[#4f429c]">Pusat Laporan</span>
           </div>
         </div>
 
         <div className="p-7 sm:p-8">
           <h2 className="text-xl font-extrabold text-navy-800">Masuk ke Akun</h2>
-          <p className="mb-6 mt-1 text-sm text-[#787694]">Gunakan email dan password dari sekolah Anda.</p>
+          <p className="mb-6 mt-1 text-sm text-[#68668a]">Gunakan email dan password dari sekolah Anda.</p>
           <FormMasuk />
-          <p className="mt-5 text-center text-xs text-[#9c9ab5]">Lupa password? Hubungi Admin sekolah.</p>
-          <p className="mt-3 border-t border-[#f2f0fa] pt-3 text-center text-[11px] font-medium text-[#8b89a6]">
+          <p className="mt-5 text-center text-xs text-[#68668a]">Lupa password? Hubungi Admin sekolah.</p>
+          <p className="mt-3 border-t border-[#f2f0fa] pt-3 text-center text-[11px] font-medium text-[#68668a]">
             Developed by <span className="font-bold text-brand-700">icangzakki</span>
           </p>
         </div>

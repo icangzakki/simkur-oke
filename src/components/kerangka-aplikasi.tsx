@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Ikon, type NamaIkon } from "./ikon";
 
 type Menu = { href: string; label: string; ikon: NamaIkon };
@@ -21,6 +21,16 @@ export function KerangkaAplikasi({
 }) {
   const pathname = usePathname();
   const [terbuka, setTerbuka] = useState(false);
+
+  // Drawer mobile dapat ditutup dengan tombol Escape (aksesibilitas keyboard).
+  useEffect(() => {
+    if (!terbuka) return;
+    const tutupDenganEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTerbuka(false);
+    };
+    window.addEventListener("keydown", tutupDenganEscape);
+    return () => window.removeEventListener("keydown", tutupDenganEscape);
+  }, [terbuka]);
   const inisial = nama.split(" ").slice(0, 2).map((s) => s[0]).join("").toUpperCase();
   const menuAktif = menu.find((m) => pathname === m.href || (m.href.split("/").length > 2 && pathname.startsWith(m.href)));
 
@@ -79,7 +89,7 @@ export function KerangkaAplikasi({
           <Ikon nama="jadwal" tema="terang" className="size-6" />
         </div>
         <p className="text-xs font-bold text-navy-800">{semesterLabel}</p>
-        <p className="mt-0.5 text-[11px] text-[#84829e]">Kurikulum Merdeka · WITA</p>
+        <p className="mt-0.5 text-[11px] text-[#68668a]">Kurikulum Merdeka · WITA</p>
         <Link
           href="/ganti-password"
           onClick={() => setTerbuka(false)}
@@ -87,7 +97,7 @@ export function KerangkaAplikasi({
         >
           Ganti Password
         </Link>
-        <p className="mt-3 text-[10px] font-medium text-[#9896b0]">
+        <p className="mt-3 text-[10px] font-medium text-[#68668a]">
           Developed by <span className="font-bold text-brand-700">icangzakki</span>
         </p>
       </div>
@@ -128,7 +138,7 @@ export function KerangkaAplikasi({
             <div className="truncate text-base font-extrabold text-navy-800 sm:text-lg">
               {menuAktif?.label ?? "Dashboard"}
             </div>
-            <div className="hidden text-xs text-[#918faa] sm:block">{tanggalLengkap} · WITA</div>
+            <div className="hidden text-xs text-[#68668a] sm:block">{tanggalLengkap} · WITA</div>
           </div>
 
           <div className="ml-auto flex items-center gap-3">
@@ -140,10 +150,10 @@ export function KerangkaAplikasi({
             </span>
             <div className="hidden leading-tight sm:block">
               <div className="text-sm font-semibold text-navy-800">{nama}</div>
-              <div className="text-[11px] text-[#84829e]">{peran}</div>
+              <div className="text-[11px] text-[#68668a]">{peran}</div>
             </div>
             <form action={keluar}>
-              <button className="min-h-9 rounded-xl bg-[#f7f6fc] px-3 text-xs font-semibold text-[#5e5c78] transition hover:bg-[#fee9f1] hover:text-[#d4427a]">
+              <button className="min-h-9 rounded-xl bg-[#f7f6fc] px-3 text-xs font-semibold text-[#5e5c78] transition hover:bg-[#fee9f1] hover:text-[#b02458]">
                 Keluar
               </button>
             </form>
@@ -151,7 +161,7 @@ export function KerangkaAplikasi({
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-8 sm:py-6">{children}</main>
-        <footer className="border-t border-[#f3f2fa] px-4 py-3 text-center text-[11px] text-[#9896b0] sm:px-8">
+        <footer className="border-t border-[#f3f2fa] px-4 py-3 text-center text-[11px] text-[#68668a] sm:px-8">
           SIMKUR SMK · Developed by <span className="font-semibold text-brand-700">icangzakki</span>
         </footer>
       </div>

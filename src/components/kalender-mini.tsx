@@ -57,7 +57,7 @@ export function KalenderMini({ hariIniYmd }: { hariIniYmd: string }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-y-1 text-center text-[10px] font-bold text-[#7c82a1]">
+      <div className="grid grid-cols-7 gap-y-1 text-center text-[10px] font-bold text-[#68668a]">
         {HARI.map((h) => <div key={h} className="py-1">{h}</div>)}
       </div>
 
